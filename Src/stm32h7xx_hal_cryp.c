@@ -366,6 +366,7 @@ static HAL_StatusTypeDef CRYP_WaitOnBUSYFlag(const CRYP_HandleTypeDef *hcryp, ui
 static HAL_StatusTypeDef CRYP_WaitOnOFNEFlag(const CRYP_HandleTypeDef *hcryp, uint32_t Timeout);
 static HAL_StatusTypeDef CRYP_TDES_Process(CRYP_HandleTypeDef *hcryp, uint32_t Timeout);
 static void CRYP_CopyPartialOutputWord(uint32_t *pOutputWord, uint32_t word, uint32_t dataType, uint32_t validBytes);
+static void CRYP_MaskPartialInputWord(__IO uint32_t *pInputReg, uint32_t word, uint32_t dataType, uint32_t validBytes);
 
 /**
   * @}
@@ -2518,7 +2519,16 @@ static void CRYP_DMAOutCplt(DMA_HandleTypeDef *hdma)
     /* Write the last input block in the IN FIFO */
     for (count = 0U; count < lastwordsize; count ++)
     {
-      hcryp->Instance->DIN  = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      if ((count == (lastwordsize - 1U)) && ((npblb % 4U) != 0U))
+      {
+        /* Enter last bytes, padded with zeros */
+        CRYP_MaskPartialInputWord(&hcryp->Instance->DIN, *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount),
+                                  hcryp->Init.DataType, 4U - (npblb % 4U));
+      }
+      else
+      {
+        hcryp->Instance->DIN = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      }
       hcryp->CrypInCount++;
     }
     /* Pad the data with zeros to have a complete block */
@@ -2933,6 +2943,27 @@ static void CRYP_CopyPartialOutputWord(uint32_t *pOutputWord, uint32_t word, uin
     /* Zero-fill trailing bytes to keep deterministic output for non-aligned payload sizes. */
     pDst[index] = 0U;
   }
+}
+
+static void CRYP_MaskPartialInputWord(__IO uint32_t *pInputReg, uint32_t word, uint32_t dataType, uint32_t validBytes)
+{
+  uint32_t maskValue;
+  /* DataType-dependent byte maps used to keep only valid bytes from the last partial input word. */
+  const uint32_t mask[16] = {0x0U, 0xFF000000U, 0xFFFF0000U, 0xFFFFFF00U,  /* 32- bit data type */
+                             0x0U, 0x0000FF00U, 0x0000FFFFU, 0xFF00FFFFU,  /* 16- bit data type */
+                             0x0U, 0x000000FFU, 0x0000FFFFU, 0x00FFFFFFU,  /* 8- bit data type */
+                             0x0U, 0x000000FFU, 0x0000FFFFU, 0x00FFFFFFU,  /* 1- bit data type */
+                            };
+
+  if (validBytes >= 4U)
+  {
+    *pInputReg = word;
+    return;
+  }
+
+  /* Select bytes that are valid for the active DataType, then clear the others. */
+  maskValue = mask[((dataType >> 5U) * 2U) + validBytes];
+  *pInputReg = word & maskValue;
 }
 
 /**
@@ -3476,7 +3507,16 @@ static HAL_StatusTypeDef CRYP_AESGCM_Process_DMA(CRYP_HandleTypeDef *hcryp)
     /* Write the last input block in the IN FIFO */
     for (index = 0; index < lastwordsize; index ++)
     {
-      hcryp->Instance->DIN  = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      if ((index == (lastwordsize - 1U)) && ((npblb % 4U) != 0U))
+      {
+        /* Enter last bytes, padded with zeros */
+        CRYP_MaskPartialInputWord(&hcryp->Instance->DIN, *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount),
+                                  hcryp->Init.DataType, 4U - (npblb % 4U));
+      }
+      else
+      {
+        hcryp->Instance->DIN = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      }
       hcryp->CrypInCount++;
     }
 
@@ -4205,7 +4245,16 @@ static HAL_StatusTypeDef CRYP_AESCCM_Process_DMA(CRYP_HandleTypeDef *hcryp)
     /* Write the last input block in the IN FIFO */
     for (index = 0U; index < lastwordsize; index ++)
     {
-      hcryp->Instance->DIN  = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      if ((index == (lastwordsize - 1U)) && ((npblb % 4U) != 0U))
+      {
+        /* Enter last bytes, padded with zeros */
+        CRYP_MaskPartialInputWord(&hcryp->Instance->DIN, *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount),
+                                  hcryp->Init.DataType, 4U - (npblb % 4U));
+      }
+      else
+      {
+        hcryp->Instance->DIN = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+      }
       hcryp->CrypInCount++;
     }
 
@@ -4415,7 +4464,16 @@ static void CRYP_GCMCCM_SetPayloadPhase_IT(CRYP_HandleTypeDef *hcryp)
       /* Write the last input block in the IN FIFO */
       for (loopcounter = 0U; loopcounter < lastwordsize; loopcounter++)
       {
-        hcryp->Instance->DIN  = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+        if ((loopcounter == (lastwordsize - 1U)) && ((npblb % 4U) != 0U))
+        {
+          /* Enter last bytes, padded with zeros */
+          CRYP_MaskPartialInputWord(&hcryp->Instance->DIN, *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount),
+                                    hcryp->Init.DataType, 4U - (npblb % 4U));
+        }
+        else
+        {
+          hcryp->Instance->DIN = *(uint32_t *)(hcryp->pCrypInBuffPtr + hcryp->CrypInCount);
+        }
         hcryp->CrypInCount++;
       }
       /* Pad the data with zeros to have a complete block */
