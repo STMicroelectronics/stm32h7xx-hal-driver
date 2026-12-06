@@ -2954,6 +2954,7 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
 {
   uint32_t *RxAddress;
   uint8_t  *pData;
+  uint32_t RxElementSizeBytes;
   uint32_t ByteCounter;
   uint32_t GetIndex = 0;
   uint32_t fifo_size;
@@ -3007,7 +3008,8 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
         }
 
         /* Calculate Rx FIFO 0 element address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO0SA + (GetIndex * hfdcan->Init.RxFifo0ElmtSize * 4U));
+        RxElementSizeBytes = hfdcan->Init.RxFifo0ElmtSize * 4U;
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO0SA + (GetIndex * RxElementSizeBytes));
       }
     }
     else if (RxLocation == FDCAN_RX_FIFO1) /* Rx element is assigned to the Rx FIFO 1 */
@@ -3056,7 +3058,8 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
         }
 
         /* Calculate Rx FIFO 1 element address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO1SA + (GetIndex * hfdcan->Init.RxFifo1ElmtSize * 4U));
+        RxElementSizeBytes = hfdcan->Init.RxFifo1ElmtSize * 4U;
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO1SA + (GetIndex * RxElementSizeBytes));
       }
     }
     else /* Rx element is assigned to a dedicated Rx buffer */
@@ -3072,7 +3075,8 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
       else
       {
         /* Calculate Rx buffer address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxBufferSA + (RxLocation * hfdcan->Init.RxBufferSize * 4U));
+        RxElementSizeBytes = hfdcan->Init.RxBufferSize * 4U;
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxBufferSA + (RxLocation * RxElementSizeBytes));
       }
     }
 
@@ -3116,14 +3120,36 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
     /* Retrieve NonMatchingFrame */
     pRxHeader->IsFilterMatchingFrame = ((*RxAddress & FDCAN_ELEMENT_MASK_ANMF) >> 31U);
 
-    /* Increment RxAddress pointer to payload of Rx FIFO element */
-    RxAddress++;
-
-    /* Retrieve Rx payload */
-    pData = (uint8_t *)RxAddress;
-    for (ByteCounter = 0; ByteCounter < DLCtoBytes[pRxHeader->DataLength]; ByteCounter++)
+    /* Retrieve Rx payload for data frames */
+    if (pRxHeader->RxFrameType == FDCAN_DATA_FRAME)
     {
-      pRxData[ByteCounter] = pData[ByteCounter];
+      uint32_t PayloadLength = pRxHeader->DataLength;
+
+      /* DLC values up to 8 give the byte count and fit in every Rx element */
+      if (PayloadLength > FDCAN_DLC_BYTES_8)
+      {
+        if (pRxHeader->FDFormat == FDCAN_FD_CAN)
+        {
+          PayloadLength = DLCtoBytes[PayloadLength];
+
+          /* Exclude the two 32-bit header words from the Rx payload capacity */
+          if ((PayloadLength + 8U) > RxElementSizeBytes)
+          {
+            PayloadLength = RxElementSizeBytes - 8U;
+          }
+        }
+        else
+        {
+          /* Classic CAN DLC values 9 to 15 encode an 8-byte payload */
+          PayloadLength = 8U;
+        }
+      }
+
+      pData = (uint8_t *)(RxAddress + 1U);
+      for (ByteCounter = 0U; ByteCounter < PayloadLength; ByteCounter++)
+      {
+        pRxData[ByteCounter] = pData[ByteCounter];
+      }
     }
 
     if (RxLocation == FDCAN_RX_FIFO0) /* Rx element is assigned to the Rx FIFO 0 */
