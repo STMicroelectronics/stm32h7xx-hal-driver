@@ -1432,8 +1432,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
       {
         *((__IO uint32_t *)&hspi->Instance->TXDR) = *((const uint32_t *)hspi->pTxBuffPtr);
         hspi->pTxBuffPtr += sizeof(uint32_t);
-        hspi->TxXferCount --;
-        initial_TxXferCount = hspi->TxXferCount;
+        initial_TxXferCount = (uint16_t)(hspi->TxXferCount - 1UL);
+        hspi->TxXferCount = initial_TxXferCount;
       }
 
       /* Evaluate state of SR register */
@@ -1446,16 +1446,16 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
         {
           *((uint32_t *)hspi->pRxBuffPtr) = *((__IO uint32_t *)&hspi->Instance->RXDR);
           hspi->pRxBuffPtr += sizeof(uint32_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         /* Check RXWNE flag if RXP cannot be reached */
         else if ((initial_RxXferCount < init_max_data_in_fifo) && ((temp_sr_reg & SPI_SR_RXWNE_Msk) != 0UL))
         {
           *((uint32_t *)hspi->pRxBuffPtr) = *((__IO uint32_t *)&hspi->Instance->RXDR);
           hspi->pRxBuffPtr += sizeof(uint32_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         else
         {
@@ -1495,8 +1495,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
         *((__IO uint16_t *)&hspi->Instance->TXDR) = *((const uint16_t *)hspi->pTxBuffPtr);
 #endif /* __GNUC__ */
         hspi->pTxBuffPtr += sizeof(uint16_t);
-        hspi->TxXferCount--;
-        initial_TxXferCount = hspi->TxXferCount;
+        initial_TxXferCount = (uint16_t)(hspi->TxXferCount - 1UL);
+        hspi->TxXferCount = initial_TxXferCount;
       }
 
       /* Evaluate state of SR register */
@@ -1513,8 +1513,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
           *((uint16_t *)hspi->pRxBuffPtr) = *((__IO uint16_t *)&hspi->Instance->RXDR);
 #endif /* __GNUC__ */
           hspi->pRxBuffPtr += sizeof(uint16_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         /* Check RXWNE flag if RXP cannot be reached */
         else if ((initial_RxXferCount < init_max_data_in_fifo) && ((temp_sr_reg & SPI_SR_RXWNE_Msk) != 0UL))
@@ -1531,8 +1531,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
           *((uint16_t *)hspi->pRxBuffPtr) = *((__IO uint16_t *)&hspi->Instance->RXDR);
 #endif /* __GNUC__ */
           hspi->pRxBuffPtr += sizeof(uint16_t);
-          hspi->RxXferCount -= (uint16_t)2UL;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 2UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         /* Check RXPLVL flags when RXWNE cannot be reached */
         else if ((initial_RxXferCount == 1UL) && ((temp_sr_reg & SPI_SR_RXPLVL_0) != 0UL))
@@ -1543,8 +1543,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
           *((uint16_t *)hspi->pRxBuffPtr) = *((__IO uint16_t *)&hspi->Instance->RXDR);
 #endif /* __GNUC__ */
           hspi->pRxBuffPtr += sizeof(uint16_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         else
         {
@@ -1577,8 +1577,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
       {
         *((__IO uint8_t *)&hspi->Instance->TXDR) = *((const uint8_t *)hspi->pTxBuffPtr);
         hspi->pTxBuffPtr += sizeof(uint8_t);
-        hspi->TxXferCount--;
-        initial_TxXferCount = hspi->TxXferCount;
+        initial_TxXferCount = (uint16_t)(hspi->TxXferCount - 1UL);
+        hspi->TxXferCount = initial_TxXferCount;
       }
 
       /* Evaluate state of SR register */
@@ -1591,8 +1591,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
         {
           *((uint8_t *)hspi->pRxBuffPtr) = *((__IO uint8_t *)&hspi->Instance->RXDR);
           hspi->pRxBuffPtr += sizeof(uint8_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         /* Check RXWNE flag if RXP cannot be reached */
         else if ((initial_RxXferCount < init_max_data_in_fifo) && ((temp_sr_reg & SPI_SR_RXWNE_Msk) != 0UL))
@@ -1605,16 +1605,16 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
           hspi->pRxBuffPtr += sizeof(uint8_t);
           *((uint8_t *)hspi->pRxBuffPtr) = *((__IO uint8_t *)&hspi->Instance->RXDR);
           hspi->pRxBuffPtr += sizeof(uint8_t);
-          hspi->RxXferCount -= (uint16_t)4UL;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 4UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         /* Check RXPLVL flags when RXWNE cannot be reached */
         else if ((initial_RxXferCount < 4UL) && ((temp_sr_reg & SPI_SR_RXPLVL_Msk) != 0UL))
         {
           *((uint8_t *)hspi->pRxBuffPtr) = *((__IO uint8_t *)&hspi->Instance->RXDR);
           hspi->pRxBuffPtr += sizeof(uint8_t);
-          hspi->RxXferCount--;
-          initial_RxXferCount = hspi->RxXferCount;
+          initial_RxXferCount = (uint16_t)(hspi->RxXferCount - 1UL);
+          hspi->RxXferCount = initial_RxXferCount;
         }
         else
         {
