@@ -6228,7 +6228,7 @@ static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCA
   uint32_t TxElementW1;
   uint32_t TxElementW2;
   uint32_t *TxAddress;
-  uint32_t ByteCounter;
+  uint32_t PayloadLength;
 
   /* Build first word of Tx header element */
   if (pTxHeader->IdType == FDCAN_STANDARD_ID)
@@ -6262,14 +6262,60 @@ static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCA
   *TxAddress = TxElementW2;
   TxAddress++;
 
-  /* Write Tx payload to the message RAM */
-  for (ByteCounter = 0; ByteCounter < DLCtoBytes[pTxHeader->DataLength]; ByteCounter += 4U)
+  /* Remote frames carry the DLC in the header only */
+  if (pTxHeader->TxFrameType == FDCAN_REMOTE_FRAME)
   {
-    *TxAddress = (((uint32_t)pTxData[ByteCounter + 3U] << 24U) |
-                  ((uint32_t)pTxData[ByteCounter + 2U] << 16U) |
-                  ((uint32_t)pTxData[ByteCounter + 1U] << 8U)  |
-                  (uint32_t)pTxData[ByteCounter]);
+    return;
+  }
+
+  PayloadLength = pTxHeader->DataLength;
+  if (PayloadLength > FDCAN_DLC_BYTES_8)
+  {
+    /* Classic CAN DLC values 9 to 15 encode an 8-byte payload */
+    if ((pTxHeader->FDFormat == FDCAN_CLASSIC_CAN) || (hfdcan->Init.FrameFormat == FDCAN_FRAME_CLASSIC))
+    {
+      PayloadLength = 8U;
+    }
+    else
+    {
+      /* Exclude the two header words from the element size */
+      uint32_t TxPayloadCapacity = (hfdcan->Init.TxElmtSize - 2U) * 4U;
+
+      PayloadLength = DLCtoBytes[PayloadLength];
+      /* The controller pads bytes beyond the Tx data field with 0xCC */
+      if (PayloadLength > TxPayloadCapacity)
+      {
+        PayloadLength = TxPayloadCapacity;
+      }
+    }
+  }
+
+  /* Write Tx payload to the message RAM */
+  while (PayloadLength >= 4U)
+  {
+    *TxAddress = (((uint32_t)pTxData[3U] << 24U) |
+                  ((uint32_t)pTxData[2U] << 16U) |
+                  ((uint32_t)pTxData[1U] << 8U)  |
+                  (uint32_t)pTxData[0U]);
     TxAddress++;
+    pTxData += 4U;
+    PayloadLength -= 4U;
+  }
+
+  /* Zero-fill the unused bytes of a partial word */
+  if (PayloadLength != 0U)
+  {
+    uint32_t TxData = (uint32_t)pTxData[0U];
+
+    if (PayloadLength > 1U)
+    {
+      TxData |= (uint32_t)pTxData[1U] << 8U;
+    }
+    if (PayloadLength > 2U)
+    {
+      TxData |= (uint32_t)pTxData[2U] << 16U;
+    }
+    *TxAddress = TxData;
   }
 }
 
