@@ -1476,17 +1476,19 @@ typedef struct
 
 /**
   * @brief  HELPER macro calculating the auto-reload value to achieve the required pulse duration
-  *         (when the timer operates in one pulse mode).
+  *         (when the timer operates in up-counting one pulse mode with PWM mode 2).
+  * @note   Delay and pulse duration must each yield at least one counter tick after truncation.
+  *         The computed auto-reload value must fit the timer counter width.
   * @note ex: @ref __LL_TIM_CALC_PULSE (1000000, @ref LL_TIM_GetPrescaler (), 10, 20);
   * @param  __TIMCLK__ timer input clock frequency (in Hz)
   * @param  __PSC__ prescaler
   * @param  __DELAY__ timer output compare active/inactive delay (in us)
   * @param  __PULSE__ pulse duration (in us)
-  * @retval Auto-reload value  (between Min_Data=0 and Max_Data=65535)
+  * @retval Auto-reload value.
   */
 #define __LL_TIM_CALC_PULSE(__TIMCLK__, __PSC__, __DELAY__, __PULSE__)  \
   ((uint32_t)(__LL_TIM_CALC_DELAY((__TIMCLK__), (__PSC__), (__PULSE__)) \
-              + __LL_TIM_CALC_DELAY((__TIMCLK__), (__PSC__), (__DELAY__))))
+              + __LL_TIM_CALC_DELAY((__TIMCLK__), (__PSC__), (__DELAY__)) - 1U))
 
 /**
   * @brief  HELPER macro retrieving the ratio of the input capture prescaler
