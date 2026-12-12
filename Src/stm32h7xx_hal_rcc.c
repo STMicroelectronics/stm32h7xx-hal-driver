@@ -1614,7 +1614,7 @@ void HAL_RCC_GetOscConfig(RCC_OscInitTypeDef  *RCC_OscInitStruct)
   /* Get the HSI configuration -----------------------------------------------*/
   if ((RCC->CR & RCC_CR_HSION) == RCC_CR_HSION)
   {
-    RCC_OscInitStruct->HSIState = RCC_HSI_ON;
+    RCC_OscInitStruct->HSIState = RCC_HSI_ON | __HAL_RCC_GET_HSI_DIVIDER();
   }
   else
   {
