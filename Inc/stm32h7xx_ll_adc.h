@@ -6549,7 +6549,7 @@ __STATIC_INLINE uint32_t LL_ADC_GetBoostMode(const ADC_TypeDef *ADCx)
 {
   if ((DBGMCU->IDCODE & 0x30000000UL) == 0x10000000UL) /* Cut 1.x */
   {
-    return (uint32_t)READ_BIT(ADCx->CR, ADC_CR_BOOST_0);
+    return ((READ_BIT(ADCx->CR, ADC_CR_BOOST_0) == ADC_CR_BOOST_0) ? 1UL : 0UL);
   }
   else /* Cut 2.x */
   {
