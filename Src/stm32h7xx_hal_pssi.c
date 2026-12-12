@@ -1201,9 +1201,6 @@ HAL_StatusTypeDef HAL_PSSI_Abort_DMA(PSSI_HandleTypeDef *hpssi)
   /* Disable Interrupts */
   HAL_PSSI_DISABLE_IT(hpssi, PSSI_FLAG_OVR_RIS);
 
-  /* Set State at HAL_PSSI_STATE_ABORT */
-  hpssi->State = HAL_PSSI_STATE_ABORT;
-
   /* Abort DMA TX transfer if any */
   if ((hpssi->Instance->CR & PSSI_CR_DMAEN) == PSSI_CR_DMAEN)
   {
@@ -1213,8 +1210,10 @@ HAL_StatusTypeDef HAL_PSSI_Abort_DMA(PSSI_HandleTypeDef *hpssi)
 
       if (hpssi->hdmatx != NULL)
       {
+        hpssi->State = HAL_PSSI_STATE_ABORT;
+
         /* Set the PSSI DMA Abort callback :
-        will lead to call HAL_PSSI_ErrorCallback() at end of DMA abort procedure */
+        will lead to call HAL_PSSI_AbortCpltCallback() at end of DMA abort procedure */
         hpssi->hdmatx->XferAbortCallback = PSSI_DMAAbort;
 
         /* Abort DMA TX */
@@ -1232,8 +1231,10 @@ HAL_StatusTypeDef HAL_PSSI_Abort_DMA(PSSI_HandleTypeDef *hpssi)
 
       if (hpssi->hdmarx != NULL)
       {
+        hpssi->State = HAL_PSSI_STATE_ABORT;
+
         /* Set the PSSI DMA Abort callback :
-        will lead to call HAL_PSSI_ErrorCallback() at end of DMA abort procedure */
+        will lead to call HAL_PSSI_AbortCpltCallback() at end of DMA abort procedure */
         hpssi->hdmarx->XferAbortCallback = PSSI_DMAAbort;
 
         /* Abort DMA RX */
@@ -1705,9 +1706,8 @@ void PSSI_DMAAbort(DMA_HandleTypeDef *hdma)
   /* Derogation MISRAC2012-Rule-11.5 */
   PSSI_HandleTypeDef *hpssi = (PSSI_HandleTypeDef *)(((DMA_HandleTypeDef *)hdma)->Parent);
 
-  /* Reset AbortCpltCallback */
-  hpssi->hdmatx->XferAbortCallback = NULL;
-  hpssi->hdmarx->XferAbortCallback = NULL;
+  /* Reset the abort callback for the completed DMA transfer */
+  hdma->XferAbortCallback = NULL;
 
   /* Check if come from abort from user */
   if (hpssi->State == HAL_PSSI_STATE_ABORT)
