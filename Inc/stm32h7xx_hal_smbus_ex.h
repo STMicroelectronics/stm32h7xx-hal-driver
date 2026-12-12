@@ -123,7 +123,9 @@ void HAL_SMBUSEx_DisableFastModePlus(uint32_t ConfigFastModePlus);
                                            (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C1) == SMBUS_FASTMODEPLUS_I2C1)   || \
                                            (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C2) == SMBUS_FASTMODEPLUS_I2C2)   || \
                                            (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C3) == SMBUS_FASTMODEPLUS_I2C3)   || \
-                                           (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C4) == SMBUS_FASTMODEPLUS_I2C4))
+                                           (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C4) == SMBUS_FASTMODEPLUS_I2C4)   || \
+                                           (((SMBUS_FASTMODEPLUS_I2C5 & SMBUS_FMP_NOT_SUPPORTED) == 0U)            && \
+                                            (((__CONFIG__) & SMBUS_FASTMODEPLUS_I2C5) == SMBUS_FASTMODEPLUS_I2C5)))
 /**
   * @}
   */
