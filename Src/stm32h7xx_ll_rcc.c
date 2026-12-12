@@ -547,11 +547,11 @@ uint32_t LL_RCC_GetUSARTClockFreq(uint32_t USARTxSource)
   switch (LL_RCC_GetUSARTClockSource(USARTxSource))
   {
     case LL_RCC_USART16_CLKSOURCE_PCLK2:
-      usart_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      usart_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_USART234578_CLKSOURCE_PCLK1:
-      usart_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      usart_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_USART16_CLKSOURCE_PLL2Q:
@@ -619,7 +619,7 @@ uint32_t LL_RCC_GetLPUARTClockFreq(uint32_t LPUARTxSource)
   switch (LL_RCC_GetLPUARTClockSource(LPUARTxSource))
   {
     case LL_RCC_LPUART1_CLKSOURCE_PCLK4:
-      lpuart_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      lpuart_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_LPUART1_CLKSOURCE_PLL2Q:
@@ -686,11 +686,11 @@ uint32_t LL_RCC_GetI2CClockFreq(uint32_t I2CxSource)
   switch (LL_RCC_GetI2CClockSource(I2CxSource))
   {
     case LL_RCC_I2C123_CLKSOURCE_PCLK1:
-      i2c_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      i2c_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_I2C4_CLKSOURCE_PCLK4:
-      i2c_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      i2c_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_I2C123_CLKSOURCE_PLL3R:
@@ -746,12 +746,12 @@ uint32_t LL_RCC_GetLPTIMClockFreq(uint32_t LPTIMxSource)
   switch (LL_RCC_GetLPTIMClockSource(LPTIMxSource))
   {
     case LL_RCC_LPTIM1_CLKSOURCE_PCLK1:
-      lptim_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      lptim_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_LPTIM2_CLKSOURCE_PCLK4:
     case LL_RCC_LPTIM345_CLKSOURCE_PCLK4:
-      lptim_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      lptim_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_LPTIM1_CLKSOURCE_PLL2P:
@@ -1162,7 +1162,7 @@ uint32_t LL_RCC_GetDFSDMClockFreq(uint32_t DFSDMxSource)
       break;
 
     case LL_RCC_DFSDM1_CLKSOURCE_PCLK2:
-      dfsdm_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      dfsdm_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     default:
@@ -1194,7 +1194,7 @@ uint32_t LL_RCC_GetDFSDM2ClockFreq(uint32_t DFSDMxSource)
       break;
 
     case LL_RCC_DFSDM2_CLKSOURCE_PCLK4:
-      dfsdm_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      dfsdm_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     default:
@@ -1351,11 +1351,11 @@ uint32_t LL_RCC_GetSPIClockFreq(uint32_t SPIxSource)
       break;
 
     case LL_RCC_SPI45_CLKSOURCE_PCLK2:
-      spi_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      spi_frequency = RCC_GetPCLK2ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_SPI6_CLKSOURCE_PCLK4:
-      spi_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      spi_frequency = RCC_GetPCLK4ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_SPI45_CLKSOURCE_PLL2Q:
@@ -1422,7 +1422,7 @@ uint32_t LL_RCC_GetSWPClockFreq(uint32_t SWPxSource)
   switch (LL_RCC_GetSWPClockSource(SWPxSource))
   {
     case LL_RCC_SWP_CLKSOURCE_PCLK1:
-      swp_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler())));
+      swp_frequency = RCC_GetPCLK1ClockFreq(RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq()));
       break;
 
     case LL_RCC_SWP_CLKSOURCE_HSI:
@@ -1500,7 +1500,7 @@ uint32_t LL_RCC_GetFMCClockFreq(uint32_t FMCxSource)
   switch (LL_RCC_GetFMCClockSource(FMCxSource))
   {
     case LL_RCC_FMC_CLKSOURCE_HCLK:
-      fmc_frequency = RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler()));
+      fmc_frequency = RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq());
       break;
 
     case LL_RCC_FMC_CLKSOURCE_PLL1Q:
@@ -1547,7 +1547,7 @@ uint32_t LL_RCC_GetQSPIClockFreq(uint32_t QSPIxSource)
   switch (LL_RCC_GetQSPIClockSource(QSPIxSource))
   {
     case LL_RCC_QSPI_CLKSOURCE_HCLK:
-      qspi_frequency = RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler()));
+      qspi_frequency = RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq());
       break;
 
     case LL_RCC_QSPI_CLKSOURCE_PLL1Q:
@@ -1596,7 +1596,7 @@ uint32_t LL_RCC_GetOSPIClockFreq(uint32_t OSPIxSource)
   switch (LL_RCC_GetOSPIClockSource(OSPIxSource))
   {
     case LL_RCC_OSPI_CLKSOURCE_HCLK:
-      ospi_frequency = RCC_GetHCLKClockFreq(LL_RCC_CALC_SYSCLK_FREQ(RCC_GetSystemClockFreq(), LL_RCC_GetSysPrescaler()));
+      ospi_frequency = RCC_GetHCLKClockFreq(RCC_GetSystemClockFreq());
       break;
 
     case LL_RCC_OSPI_CLKSOURCE_PLL1Q:
