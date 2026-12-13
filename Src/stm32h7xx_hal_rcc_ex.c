@@ -2560,7 +2560,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
     {
       case RCC_SPI45CLKSOURCE_PCLK2: /* CD/D2 PCLK2 is the clock source for SPI4/5 */
       {
-        frequency = HAL_RCC_GetPCLK1Freq();
+        frequency = HAL_RCC_GetPCLK2Freq();
         break;
       }
       case RCC_SPI45CLKSOURCE_PLL2: /* PLL2 is the clock source for SPI45 */
