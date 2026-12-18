@@ -425,7 +425,7 @@ HAL_StatusTypeDef HAL_EXTI_GetConfigLine(const EXTI_HandleTypeDef *hexti, EXTI_C
   /* Check if selected line is enable */
   if ((regval & maskline) != 0x00U)
   {
-    pExtiConfig->Mode = EXTI_MODE_CORE2_INTERRUPT;
+    pExtiConfig->Mode |= EXTI_MODE_CORE2_INTERRUPT;
   }
 
   /* Get event mode */
