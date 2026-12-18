@@ -36,11 +36,8 @@
         (++) Falling
         (++) Both of them
 
-    (+) When set in interrupt mode, configurable EXTI lines have two diffenrents
-        interrupt pending registers which allow to distinguish which transition
-        occurs:
-        (++) Rising edge pending interrupt
-        (++) Falling
+    (+) On each target core, both edges of a configurable EXTI line share
+        one pending bit. This bit does not identify which edge occurred.
 
     (+) EXTI lines 0 to 15 are linked to gpio pin number 0 to 15. Gpio port can
         be selected through multiplexer.
@@ -728,10 +725,8 @@ void HAL_EXTI_IRQHandler(const EXTI_HandleTypeDef *hexti)
 /**
   * @brief  Get interrupt pending bit of a dedicated line.
   * @param  hexti EXTI handle.
-  * @param  Edge Specify which pending edge as to be checked.
-  *         This parameter can be one of the following values:
-  *           @arg @ref EXTI_TRIGGER_RISING_FALLING
-  *         This parameter is kept for compatibility with other series.
+  * @param  Edge This parameter is kept for compatibility with other STM32 series.
+  *         Use @ref EXTI_TRIGGER_RISING_FALLING since both edges share the same pending bit.
   * @retval 1 if interrupt is pending else 0.
   */
 uint32_t HAL_EXTI_GetPending(const EXTI_HandleTypeDef *hexti, uint32_t Edge)
@@ -779,10 +774,8 @@ uint32_t HAL_EXTI_GetPending(const EXTI_HandleTypeDef *hexti, uint32_t Edge)
 /**
   * @brief  Clear interrupt pending bit of a dedicated line.
   * @param  hexti EXTI handle.
-  * @param  Edge Specify which pending edge as to be clear.
-  *         This parameter can be one of the following values:
-  *           @arg @ref EXTI_TRIGGER_RISING_FALLING
-  *         This parameter is kept for compatibility with other series.
+  * @param  Edge This parameter is kept for compatibility with other STM32 series.
+  *         Use @ref EXTI_TRIGGER_RISING_FALLING since both edges share the same pending bit.
   * @retval None.
   */
 void HAL_EXTI_ClearPending(const EXTI_HandleTypeDef *hexti, uint32_t Edge)
