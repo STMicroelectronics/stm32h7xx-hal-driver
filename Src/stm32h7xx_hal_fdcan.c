@@ -231,7 +231,7 @@
 #define FDCAN_ELEMENT_MASK_ET    ((uint32_t)0x00C00000U) /* Event type                  */
 
 #define FDCAN_MESSAGE_RAM_SIZE 0x2800U
-#define FDCAN_MESSAGE_RAM_END_ADDRESS (SRAMCAN_BASE + FDCAN_MESSAGE_RAM_SIZE - 0x4U) /* Message RAM width is 4 Bytes */
+#define FDCAN_MESSAGE_RAM_END_ADDRESS (SRAMCAN_BASE + FDCAN_MESSAGE_RAM_SIZE) /* Exclusive end address */
 
 #define SRAMCAN_FLS_NBR          (128U)                  /* Max. Filter List Standard Number */
 #define SRAMCAN_FLE_NBR          (64U)                   /* Max. Filter List Extended Number */
@@ -3655,7 +3655,7 @@ HAL_StatusTypeDef HAL_FDCAN_TT_ConfigOperation(FDCAN_HandleTypeDef *hfdcan, cons
     hfdcan->msgRam.TTMemorySA = hfdcan->msgRam.EndAddress;
     hfdcan->msgRam.EndAddress = hfdcan->msgRam.TTMemorySA + (pTTParams->TriggerMemoryNbr * 2U * 4U);
 
-    if (hfdcan->msgRam.EndAddress > FDCAN_MESSAGE_RAM_END_ADDRESS) /* Last address of the Message RAM */
+    if (hfdcan->msgRam.EndAddress > FDCAN_MESSAGE_RAM_END_ADDRESS)
     {
       /* Update error code.
          Message RAM overflow */
@@ -6189,7 +6189,7 @@ static HAL_StatusTypeDef FDCAN_CalculateRamBlockAddresses(FDCAN_HandleTypeDef *h
   hfdcan->msgRam.EndAddress = hfdcan->msgRam.TxFIFOQSA +
                               (hfdcan->Init.TxFifoQueueElmtsNbr * hfdcan->Init.TxElmtSize * 4U);
 
-  if (hfdcan->msgRam.EndAddress > FDCAN_MESSAGE_RAM_END_ADDRESS) /* Last address of the Message RAM */
+  if (hfdcan->msgRam.EndAddress > FDCAN_MESSAGE_RAM_END_ADDRESS)
   {
     /* Update error code.
        Message RAM overflow */
