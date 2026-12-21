@@ -120,7 +120,6 @@ HAL_StatusTypeDef HAL_SPIEx_EnableLockConfiguration(SPI_HandleTypeDef *hspi)
   if (hspi->State != HAL_SPI_STATE_READY)
   {
     errorcode = HAL_BUSY;
-    hspi->State = HAL_SPI_STATE_READY;
     /* Process Unlocked */
     __HAL_UNLOCK(hspi);
     return errorcode;
@@ -170,7 +169,6 @@ HAL_StatusTypeDef HAL_SPIEx_ConfigureUnderrun(SPI_HandleTypeDef *hspi, uint32_t 
   if ((hspi->State != HAL_SPI_STATE_READY) || (hspi->Init.Mode != SPI_MODE_SLAVE))
   {
     errorcode = HAL_BUSY;
-    hspi->State = HAL_SPI_STATE_READY;
     /* Process Unlocked */
     __HAL_UNLOCK(hspi);
     return errorcode;
