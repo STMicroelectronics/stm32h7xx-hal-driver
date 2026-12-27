@@ -1030,7 +1030,7 @@ typedef struct
   *            @arg SDMMC_IT_IDMABTC:    IDMA buffer transfer complete interrupt
   * @retval The new state of SDMMC_IT (SET or RESET).
   */
-#define __SDMMC_GET_IT_SOURCE(__INSTANCE__, __INTERRUPT__) (((__HANDLE__)->Instance->STA & (__INTERRUPT__)))
+#define __SDMMC_GET_IT_SOURCE(__INSTANCE__, __INTERRUPT__) (((__INSTANCE__)->MASK & (__INTERRUPT__)) == (__INTERRUPT__))
 
 /**
   * @brief  Clears the SDMMC's interrupt pending bits.
