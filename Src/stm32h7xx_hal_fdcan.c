@@ -242,28 +242,21 @@
 #define SRAMCAN_RB_NBR           (64U)                   /* RX Buffers Number                */
 #define SRAMCAN_TEF_NBR          (32U)                   /* TX Event FIFO Elements Number    */
 #define SRAMCAN_TFQ_NBR          (32U)                   /* TX FIFO/Queue Elements Number    */
+#define FDCAN_FRAME_HEADER_SIZE_BYTES (8U)               /* Frame header size in bytes       */
 
 /**
   * @}
   */
 
 /* Private macro -------------------------------------------------------------*/
-/* Private variables ---------------------------------------------------------*/
-/** @addtogroup FDCAN_Private_Variables
-  * @{
-  */
-static const uint8_t DLCtoBytes[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64};
-/**
-  * @}
-  */
-
 /* Private function prototypes -----------------------------------------------*/
 /** @addtogroup FDCAN_Private_Functions_Prototypes
   * @{
   */
 static HAL_StatusTypeDef FDCAN_CalculateRamBlockAddresses(FDCAN_HandleTypeDef *hfdcan);
+static uint32_t FDCAN_GetPayloadBytes(uint32_t FrameType, uint32_t FDFormat, uint32_t DataLength);
 static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCAN_TxHeaderTypeDef *pTxHeader,
-                                   const uint8_t *pTxData, uint32_t BufferIndex);
+                                   const uint8_t *pTxData, uint32_t BufferIndex, uint32_t PayloadBytes);
 /**
   * @}
   */
@@ -2729,6 +2722,8 @@ HAL_StatusTypeDef HAL_FDCAN_Stop(FDCAN_HandleTypeDef *hfdcan)
   *         the configuration information for the specified FDCAN.
   * @param  pTxHeader pointer to a FDCAN_TxHeaderTypeDef structure.
   * @param  pTxData pointer to a buffer containing the payload of the Tx frame.
+  *         No payload is read for remote frames. Classical CAN uses at most 8 bytes.
+  * @note   A payload exceeding the configured Tx element capacity returns HAL_ERROR without queuing a frame.
   * @retval HAL status
   */
 HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxFifoQ(FDCAN_HandleTypeDef *hfdcan, const FDCAN_TxHeaderTypeDef *pTxHeader,
@@ -2778,8 +2773,17 @@ HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxFifoQ(FDCAN_HandleTypeDef *hfdcan, con
       /* Retrieve the Tx FIFO PutIndex */
       PutIndex = ((hfdcan->Instance->TXFQS & FDCAN_TXFQS_TFQPI) >> FDCAN_TXFQS_TFQPI_Pos);
 
+      const uint32_t FDFormat = ((hfdcan->Instance->CCCR & FDCAN_CCCR_FDOE) != 0U)
+                                ? pTxHeader->FDFormat : FDCAN_CLASSIC_CAN;
+      const uint32_t PayloadBytes = FDCAN_GetPayloadBytes(pTxHeader->TxFrameType, FDFormat, pTxHeader->DataLength);
+      if (PayloadBytes > ((hfdcan->Init.TxElmtSize * 4U) - FDCAN_FRAME_HEADER_SIZE_BYTES))
+      {
+        hfdcan->ErrorCode |= HAL_FDCAN_ERROR_PARAM;
+        return HAL_ERROR;
+      }
+
       /* Add the message to the Tx FIFO/Queue */
-      FDCAN_CopyMessageToRAM(hfdcan, pTxHeader, pTxData, PutIndex);
+      FDCAN_CopyMessageToRAM(hfdcan, pTxHeader, pTxData, PutIndex, PayloadBytes);
 
       /* Activate the corresponding transmission request */
       hfdcan->Instance->TXBAR = ((uint32_t)1 << PutIndex);
@@ -2806,8 +2810,10 @@ HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxFifoQ(FDCAN_HandleTypeDef *hfdcan, con
   *         the configuration information for the specified FDCAN.
   * @param  pTxHeader pointer to a FDCAN_TxHeaderTypeDef structure.
   * @param  pTxData pointer to a buffer containing the payload of the Tx frame.
+  *         No payload is read for remote frames. Classical CAN uses at most 8 bytes.
   * @param  BufferIndex index of the buffer to be configured.
   *         This parameter can be a value of @arg FDCAN_Tx_location.
+  * @note   A payload exceeding the configured Tx element capacity returns HAL_ERROR without filling the buffer.
   * @retval HAL status
   */
 HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxBuffer(FDCAN_HandleTypeDef *hfdcan, const FDCAN_TxHeaderTypeDef *pTxHeader,
@@ -2855,8 +2861,17 @@ HAL_StatusTypeDef HAL_FDCAN_AddMessageToTxBuffer(FDCAN_HandleTypeDef *hfdcan, co
     }
     else
     {
+      const uint32_t FDFormat = ((hfdcan->Instance->CCCR & FDCAN_CCCR_FDOE) != 0U)
+                                ? pTxHeader->FDFormat : FDCAN_CLASSIC_CAN;
+      const uint32_t PayloadBytes = FDCAN_GetPayloadBytes(pTxHeader->TxFrameType, FDFormat, pTxHeader->DataLength);
+      if (PayloadBytes > ((hfdcan->Init.TxElmtSize * 4U) - FDCAN_FRAME_HEADER_SIZE_BYTES))
+      {
+        hfdcan->ErrorCode |= HAL_FDCAN_ERROR_PARAM;
+        return HAL_ERROR;
+      }
+
       /* Add the message to the Tx buffer */
-      FDCAN_CopyMessageToRAM(hfdcan, pTxHeader, pTxData, POSITION_VAL(BufferIndex));
+      FDCAN_CopyMessageToRAM(hfdcan, pTxHeader, pTxData, POSITION_VAL(BufferIndex), PayloadBytes);
     }
 
     /* Return function status */
@@ -2947,6 +2962,10 @@ HAL_StatusTypeDef HAL_FDCAN_AbortTxRequest(FDCAN_HandleTypeDef *hfdcan, uint32_t
   *         This parameter can be a value of @arg FDCAN_Rx_location.
   * @param  pRxHeader pointer to a FDCAN_RxHeaderTypeDef structure.
   * @param  pRxData pointer to a buffer where the payload of the Rx frame will be stored.
+  *         No payload is copied for remote frames. Classical CAN frames copy at most 8 bytes.
+  *         The DataLength field of the returned header retains the raw DLC.
+  * @note   If the payload is truncated to the selected Rx element's capacity, the element is
+  *         acknowledged or released normally and the function returns HAL_ERROR.
   * @retval HAL status
   */
 HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t RxLocation,
@@ -2957,6 +2976,7 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
   uint32_t ByteCounter;
   uint32_t GetIndex = 0;
   uint32_t fifo_size;
+  uint32_t ElementSizeBytes;
   HAL_FDCAN_StateTypeDef state = hfdcan->State;
 
   if (state == HAL_FDCAN_STATE_BUSY)
@@ -3006,8 +3026,10 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
           }
         }
 
+        ElementSizeBytes = hfdcan->Init.RxFifo0ElmtSize * 4U;
+
         /* Calculate Rx FIFO 0 element address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO0SA + (GetIndex * hfdcan->Init.RxFifo0ElmtSize * 4U));
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO0SA + (GetIndex * ElementSizeBytes));
       }
     }
     else if (RxLocation == FDCAN_RX_FIFO1) /* Rx element is assigned to the Rx FIFO 1 */
@@ -3055,8 +3077,10 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
           }
         }
 
+        ElementSizeBytes = hfdcan->Init.RxFifo1ElmtSize * 4U;
+
         /* Calculate Rx FIFO 1 element address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO1SA + (GetIndex * hfdcan->Init.RxFifo1ElmtSize * 4U));
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxFIFO1SA + (GetIndex * ElementSizeBytes));
       }
     }
     else /* Rx element is assigned to a dedicated Rx buffer */
@@ -3071,8 +3095,10 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
       }
       else
       {
+        ElementSizeBytes = hfdcan->Init.RxBufferSize * 4U;
+
         /* Calculate Rx buffer address */
-        RxAddress = (uint32_t *)(hfdcan->msgRam.RxBufferSA + (RxLocation * hfdcan->Init.RxBufferSize * 4U));
+        RxAddress = (uint32_t *)(hfdcan->msgRam.RxBufferSA + (RxLocation * ElementSizeBytes));
       }
     }
 
@@ -3121,7 +3147,17 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
 
     /* Retrieve Rx payload */
     pData = (uint8_t *)RxAddress;
-    for (ByteCounter = 0; ByteCounter < DLCtoBytes[pRxHeader->DataLength]; ByteCounter++)
+    uint32_t PayloadBytes = FDCAN_GetPayloadBytes(pRxHeader->RxFrameType, pRxHeader->FDFormat, pRxHeader->DataLength);
+    const uint32_t PayloadCapacity = ElementSizeBytes - FDCAN_FRAME_HEADER_SIZE_BYTES;
+    HAL_StatusTypeDef Status = HAL_OK;
+    if (PayloadBytes > PayloadCapacity)
+    {
+      PayloadBytes = PayloadCapacity;
+      hfdcan->ErrorCode |= HAL_FDCAN_ERROR_PARAM;
+      Status = HAL_ERROR;
+    }
+
+    for (ByteCounter = 0U; ByteCounter < PayloadBytes; ByteCounter++)
     {
       pRxData[ByteCounter] = pData[ByteCounter];
     }
@@ -3149,8 +3185,7 @@ HAL_StatusTypeDef HAL_FDCAN_GetRxMessage(FDCAN_HandleTypeDef *hfdcan, uint32_t R
       }
     }
 
-    /* Return function status */
-    return HAL_OK;
+    return Status;
   }
   else
   {
@@ -6214,21 +6249,43 @@ static HAL_StatusTypeDef FDCAN_CalculateRamBlockAddresses(FDCAN_HandleTypeDef *h
 }
 
 /**
+  * @brief  Decode the payload size in bytes without changing the raw DLC.
+  */
+static uint32_t FDCAN_GetPayloadBytes(uint32_t FrameType, uint32_t FDFormat, uint32_t DataLength)
+{
+  static const uint8_t DLCtoBytes[] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 12U, 16U, 20U, 24U, 32U, 48U, 64U};
+
+  if (FrameType == FDCAN_REMOTE_FRAME)
+  {
+    return 0U;
+  }
+
+  if ((FDFormat == FDCAN_CLASSIC_CAN) && (DataLength > FDCAN_DLC_BYTES_8))
+  {
+    return 8U;
+  }
+
+  return DLCtoBytes[DataLength];
+}
+
+/**
   * @brief  Copy Tx message to the message RAM.
   * @param  hfdcan pointer to an FDCAN_HandleTypeDef structure that contains
   *         the configuration information for the specified FDCAN.
   * @param  pTxHeader pointer to a FDCAN_TxHeaderTypeDef structure.
   * @param  pTxData pointer to a buffer containing the payload of the Tx frame.
   * @param  BufferIndex index of the buffer to be configured.
+  * @param  PayloadBytes payload size in bytes for the effective frame format; must fit in the Tx element.
   * @retval none
  */
 static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCAN_TxHeaderTypeDef *pTxHeader,
-                                   const uint8_t *pTxData, uint32_t BufferIndex)
+                                   const uint8_t *pTxData, uint32_t BufferIndex, uint32_t PayloadBytes)
 {
   uint32_t TxElementW1;
   uint32_t TxElementW2;
   uint32_t *TxAddress;
-  uint32_t ByteCounter;
+  uint32_t WordCount;
+  const uint8_t *pData = pTxData;
 
   /* Build first word of Tx header element */
   if (pTxHeader->IdType == FDCAN_STANDARD_ID)
@@ -6262,14 +6319,38 @@ static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCA
   *TxAddress = TxElementW2;
   TxAddress++;
 
-  /* Write Tx payload to the message RAM */
-  for (ByteCounter = 0; ByteCounter < DLCtoBytes[pTxHeader->DataLength]; ByteCounter += 4U)
+  /* Write Tx payload to the message RAM in 32-bit words */
+  WordCount = PayloadBytes >> 2U;
+  while (WordCount > 0U)
   {
-    *TxAddress = (((uint32_t)pTxData[ByteCounter + 3U] << 24U) |
-                  ((uint32_t)pTxData[ByteCounter + 2U] << 16U) |
-                  ((uint32_t)pTxData[ByteCounter + 1U] << 8U)  |
-                  (uint32_t)pTxData[ByteCounter]);
+    *TxAddress = (((uint32_t)pData[3U] << 24U) |
+                  ((uint32_t)pData[2U] << 16U) |
+                  ((uint32_t)pData[1U] << 8U) |
+                  (uint32_t)pData[0U]);
+
+    pData = &pData[4U];
     TxAddress++;
+    WordCount--;
+  }
+
+  /* Pack the remaining bytes without reading past the caller's payload */
+  switch (PayloadBytes & 0x3U)
+  {
+    case 3U:
+      *TxAddress = ((uint32_t)pData[2U] << 16U) | ((uint32_t)pData[1U] << 8U) | (uint32_t)pData[0U];
+      break;
+
+    case 2U:
+      *TxAddress = ((uint32_t)pData[1U] << 8U) | (uint32_t)pData[0U];
+      break;
+
+    case 1U:
+      *TxAddress = (uint32_t)pData[0U];
+      break;
+
+    default:
+      /* Nothing to write */
+      break;
   }
 }
 
