@@ -1139,7 +1139,7 @@ __STATIC_INLINE void LL_I2C_ConfigSMBusTimeout(I2C_TypeDef *I2Cx, uint32_t Timeo
   */
 __STATIC_INLINE void LL_I2C_SetSMBusTimeoutA(I2C_TypeDef *I2Cx, uint32_t TimeoutA)
 {
-  WRITE_REG(I2Cx->TIMEOUTR, TimeoutA);
+  MODIFY_REG(I2Cx->TIMEOUTR, I2C_TIMEOUTR_TIMEOUTA, TimeoutA);
 }
 
 /**
@@ -1169,7 +1169,7 @@ __STATIC_INLINE uint32_t LL_I2C_GetSMBusTimeoutA(const I2C_TypeDef *I2Cx)
   */
 __STATIC_INLINE void LL_I2C_SetSMBusTimeoutAMode(I2C_TypeDef *I2Cx, uint32_t TimeoutAMode)
 {
-  WRITE_REG(I2Cx->TIMEOUTR, TimeoutAMode);
+  MODIFY_REG(I2Cx->TIMEOUTR, I2C_TIMEOUTR_TIDLE, TimeoutAMode);
 }
 
 /**
@@ -1199,7 +1199,7 @@ __STATIC_INLINE uint32_t LL_I2C_GetSMBusTimeoutAMode(const I2C_TypeDef *I2Cx)
   */
 __STATIC_INLINE void LL_I2C_SetSMBusTimeoutB(I2C_TypeDef *I2Cx, uint32_t TimeoutB)
 {
-  WRITE_REG(I2Cx->TIMEOUTR, TimeoutB << I2C_TIMEOUTR_TIMEOUTB_Pos);
+  MODIFY_REG(I2Cx->TIMEOUTR, I2C_TIMEOUTR_TIMEOUTB, TimeoutB << I2C_TIMEOUTR_TIMEOUTB_Pos);
 }
 
 /**
