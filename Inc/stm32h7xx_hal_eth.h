@@ -829,7 +829,7 @@ typedef struct
 /*!< Underflow Error: late data arrival from the memory
 */
 #define ETH_DMATXNDESCWBF_DB                      0x00000002U  /*!< Deferred Bit */
-#define ETH_DMATXNDESCWBF_IHE                     0x00000004U  /*!< IP Header Error */
+#define ETH_DMATXNDESCWBF_IHE                     0x00000001U  /*!< IP Header Error */
 
 /*
    DMA Tx Context Descriptor
