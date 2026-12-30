@@ -2536,6 +2536,7 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive_DMA(SPI_HandleTypeDef *hspi, const uin
                                  hspi->TxXferCount))
   {
     /* Abort Rx DMA Channel already started */
+    CLEAR_BIT(hspi->Instance->CFG1, SPI_CFG1_RXDMAEN);
     (void)HAL_DMA_Abort(hspi->hdmarx);
 
     /* Update SPI error code */
