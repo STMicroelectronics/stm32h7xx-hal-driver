@@ -327,13 +327,13 @@ static const uint8_t REG_SHIFT_TAB_FLTxE[] =
   * @brief    IT defines which can be used with LL_HRTIM_ReadReg and LL_HRTIM_WriteReg functions
   * @{
   */
-#define LL_HRTIM_IER_FLT1IE                HRTIM_IER_FLT1IE
-#define LL_HRTIM_IER_FLT2IE                HRTIM_IER_FLT2IE
-#define LL_HRTIM_IER_FLT3IE                HRTIM_IER_FLT3IE
-#define LL_HRTIM_IER_FLT4IE                HRTIM_IER_FLT4IE
-#define LL_HRTIM_IER_FLT5IE                HRTIM_IER_FLT5IE
-#define LL_HRTIM_IER_SYSFLTIE              HRTIM_IER_SYSFLTIE
-#define LL_HRTIM_IER_BMPERIE               HRTIM_IER_BMPERIE
+#define LL_HRTIM_IER_FLT1IE                HRTIM_IER_FLT1
+#define LL_HRTIM_IER_FLT2IE                HRTIM_IER_FLT2
+#define LL_HRTIM_IER_FLT3IE                HRTIM_IER_FLT3
+#define LL_HRTIM_IER_FLT4IE                HRTIM_IER_FLT4
+#define LL_HRTIM_IER_FLT5IE                HRTIM_IER_FLT5
+#define LL_HRTIM_IER_SYSFLTIE              HRTIM_IER_SYSFLT
+#define LL_HRTIM_IER_BMPERIE               HRTIM_IER_BMPER
 
 #define LL_HRTIM_MDIER_MCMP1IE             HRTIM_MDIER_MCMP1IE
 #define LL_HRTIM_MDIER_MCMP2IE             HRTIM_MDIER_MCMP2IE
