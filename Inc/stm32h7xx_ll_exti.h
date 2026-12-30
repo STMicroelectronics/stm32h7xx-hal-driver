@@ -266,7 +266,7 @@ typedef struct
 #if defined (LPTIM5)
 #define LL_EXTI_D3_PEND_CLR_LPTIM5      ((uint8_t)0x03U) /*!< LPTIM5 out selected as D3 domain pendclear source */
 #else
-#define LL_EXTI_D3_PEND_CLR_LPTIM3      ((uint8_t)0x02U) /*!< LPTIM3 out selected as D3 domain pendclear source */
+#define LL_EXTI_D3_PEND_CLR_LPTIM3      ((uint8_t)0x03U) /*!< LPTIM3 out selected as D3 domain pendclear source */
 #endif /*LPTIM5*/
 /**
   * @}
