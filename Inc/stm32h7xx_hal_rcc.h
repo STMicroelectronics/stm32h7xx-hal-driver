@@ -695,7 +695,7 @@ typedef struct
 #define RCC_FLAG_LPWR2RST              ((uint8_t)0x9F)
 
 #if defined(DUAL_CORE)
-#define RCC_FLAG_C1RST                 (RCC_FLAG_CPURST)
+#define RCC_FLAG_C1RST                 ((uint8_t)0x91)
 #define RCC_FLAG_C2RST                 ((uint8_t)0x92)
 #define RCC_FLAG_SFTR1ST               (RCC_FLAG_SFTRST)
 #define RCC_FLAG_SFTR2ST               ((uint8_t)0x99)
