@@ -3810,8 +3810,8 @@ uint32_t SD_SwitchSpeed(SD_HandleTypeDef *hsd, uint32_t SwitchSpeedMode)
     /* Clear all the static flags */
     __HAL_SD_CLEAR_FLAG(hsd, SDMMC_STATIC_DATA_FLAGS);
 
-    /* Test if the switch mode HS is ok */
-    if ((((uint8_t *)SD_hs)[13] & 2U) != 2U)
+    /* Check the function selected in CMD6 status bits 379:376 (group 1) */
+    if ((loop == 0U) || ((((uint8_t *)SD_hs)[16] & 0x0FU) != (SwitchSpeedMode & 0x0FU)))
     {
       errorstate = SDMMC_ERROR_UNSUPPORTED_FEATURE;
     }
@@ -3926,8 +3926,8 @@ static uint32_t SD_UltraHighSpeed(SD_HandleTypeDef *hsd, uint32_t UltraHighSpeed
     /* Clear all the static flags */
     __HAL_SD_CLEAR_FLAG(hsd, SDMMC_STATIC_DATA_FLAGS);
 
-    /* Test if the switch mode HS is ok */
-    if ((((uint8_t *)SD_hs)[13] & 2U) != 2U)
+    /* Check the function selected in CMD6 status bits 379:376 (group 1) */
+    if ((loop == 0U) || ((((uint8_t *)SD_hs)[16] & 0x0FU) != (UltraHighSpeedMode & 0x0FU)))
     {
       errorstate = SDMMC_ERROR_UNSUPPORTED_FEATURE;
     }
@@ -4056,8 +4056,8 @@ static uint32_t SD_DDR_Mode(SD_HandleTypeDef *hsd)
     /* Clear all the static flags */
     __HAL_SD_CLEAR_FLAG(hsd, SDMMC_STATIC_DATA_FLAGS);
 
-    /* Test if the switch mode  is ok */
-    if ((((uint8_t *)SD_hs)[13] & 2U) != 2U)
+    /* Check the function selected in CMD6 status bits 379:376 (group 1) */
+    if ((loop == 0U) || ((((uint8_t *)SD_hs)[16] & 0x0FU) != (SDMMC_DDR50_SWITCH_PATTERN & 0x0FU)))
     {
       errorstate = SDMMC_ERROR_UNSUPPORTED_FEATURE;
     }
