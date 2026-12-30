@@ -2396,6 +2396,11 @@ void HAL_UART_IRQHandler(UART_HandleTypeDef *huart)
              in the UART CR3 register */
           ATOMIC_CLEAR_BIT(huart->Instance->CR3, USART_CR3_DMAR);
 
+          /* IDLE ends this reception. A pending HT or a TC raised by stopping
+             the DMA stream must not report another receive event. */
+          huart->hdmarx->XferCpltCallback = NULL;
+          huart->hdmarx->XferHalfCpltCallback = NULL;
+
           /* At end of Rx process, restore huart->RxState to Ready */
           huart->RxState = HAL_UART_STATE_READY;
           huart->ReceptionType = HAL_UART_RECEPTION_STANDARD;
