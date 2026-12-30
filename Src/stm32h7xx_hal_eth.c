@@ -2354,7 +2354,7 @@ HAL_StatusTypeDef HAL_ETH_GetMACConfig(const ETH_HandleTypeDef *heth, ETH_MACCon
   macconf->DeferralCheck = ((READ_BIT(heth->Instance->MACCR, ETH_MACCR_DC) >> 4) > 0U) ? ENABLE : DISABLE;
   macconf->BackOffLimit = READ_BIT(heth->Instance->MACCR, ETH_MACCR_BL);
   macconf->RetryTransmission = ((READ_BIT(heth->Instance->MACCR, ETH_MACCR_DR) >> 8) == 0U) ? ENABLE : DISABLE;
-  macconf->CarrierSenseDuringTransmit = ((READ_BIT(heth->Instance->MACCR, ETH_MACCR_DCRS) >> 9) > 0U)
+  macconf->CarrierSenseDuringTransmit = ((READ_BIT(heth->Instance->MACCR, ETH_MACCR_DCRS) >> 9) == 0U)
                                         ? ENABLE : DISABLE;
   macconf->ReceiveOwn = ((READ_BIT(heth->Instance->MACCR, ETH_MACCR_DO) >> 10) == 0U) ? ENABLE : DISABLE;
   macconf->CarrierSenseBeforeTransmit = ((READ_BIT(heth->Instance->MACCR,
@@ -2896,7 +2896,7 @@ static void ETH_SetMACConfig(const ETH_HandleTypeDef *heth, const ETH_MACConfigT
                ((uint32_t)macconf->LoopbackMode << 12) |
                ((uint32_t)macconf->CarrierSenseBeforeTransmit << 11) |
                ((uint32_t)((macconf->ReceiveOwn == DISABLE) ? 1U : 0U) << 10) |
-               ((uint32_t)macconf->CarrierSenseDuringTransmit << 9) |
+               ((uint32_t)((macconf->CarrierSenseDuringTransmit == DISABLE) ? 1U : 0U) << 9) |
                ((uint32_t)((macconf->RetryTransmission == DISABLE) ? 1U : 0U) << 8) |
                macconf->BackOffLimit |
                ((uint32_t)macconf->DeferralCheck << 4) |
@@ -3003,7 +3003,7 @@ static void ETH_MACDMAConfig(ETH_HandleTypeDef *heth)
   macDefaultConf.AutomaticPadCRCStrip = ENABLE;
   macDefaultConf.BackOffLimit = ETH_BACKOFFLIMIT_10;
   macDefaultConf.CarrierSenseBeforeTransmit = DISABLE;
-  macDefaultConf.CarrierSenseDuringTransmit = DISABLE;
+  macDefaultConf.CarrierSenseDuringTransmit = ENABLE;
   macDefaultConf.ChecksumOffload = ENABLE;
   macDefaultConf.CRCCheckingRxPackets = ENABLE;
   macDefaultConf.CRCStripTypePacket = ENABLE;
