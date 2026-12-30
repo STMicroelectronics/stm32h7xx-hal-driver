@@ -635,10 +635,10 @@ HAL_StatusTypeDef HAL_EXTI_RegisterCallback(EXTI_HandleTypeDef *hexti, EXTI_Call
 
 
 /**
-  * @brief  Store line number as handle private field.
+  * @brief  Store the EXTI line identifier in the handle.
   * @param  hexti EXTI handle.
-  * @param  ExtiLine EXTI line number.
-  *         This parameter can be from 0 to @ref EXTI_LINE_NB.
+  * @param  ExtiLine EXTI line identifier.
+  *         Use a constant from @ref EXTI_Line, such as @ref EXTI_LINE_5.
   * @retval HAL Status.
   */
 HAL_StatusTypeDef HAL_EXTI_GetHandle(EXTI_HandleTypeDef *hexti, uint32_t ExtiLine)
