@@ -538,7 +538,7 @@ HAL_StatusTypeDef HAL_FDCAN_Init(FDCAN_HandleTypeDef *hfdcan)
   if (hfdcan->Init.TxFifoQueueElmtsNbr > 0U)
   {
     /* Select between Tx FIFO and Tx Queue operation modes */
-    SET_BIT(hfdcan->Instance->TXBC, hfdcan->Init.TxFifoQueueMode);
+    MODIFY_REG(hfdcan->Instance->TXBC, FDCAN_TXBC_TFQM, hfdcan->Init.TxFifoQueueMode);
   }
 
   /* Configure Tx element size */
