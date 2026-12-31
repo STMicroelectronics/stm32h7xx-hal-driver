@@ -2247,8 +2247,14 @@ typedef struct
   *         @arg @ref LL_ADC_RESOLUTION_8B
   * @retval ADC conversion data full-scale digital value (unit: digital value of ADC conversion data)
   */
+#if defined(ADC_VER_V5_3) || defined(ADC_VER_V5_V90)
+/* RES = 0b111 selects 8 bits. Keep the low 8 bits set for all resolutions from 8 to 16 bits. */
+#define __LL_ADC_DIGITAL_SCALE(__ADC_RESOLUTION__)                             \
+  (0xFFUL | (0xFFFFUL >> ((__ADC_RESOLUTION__) >> (ADC_CFGR_RES_BITOFFSET_POS - 1UL))))
+#else
 #define __LL_ADC_DIGITAL_SCALE(__ADC_RESOLUTION__)                             \
   (0xFFFFUL >> ((__ADC_RESOLUTION__) >> (ADC_CFGR_RES_BITOFFSET_POS - 1UL)))
+#endif
 
 #if defined(ADC_VER_V5_V90)
 /**
