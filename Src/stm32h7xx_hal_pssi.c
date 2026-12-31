@@ -1791,6 +1791,7 @@ void PSSI_DMAError(DMA_HandleTypeDef *hdma)
   }
   else
   {
+    hpssi->ErrorCode |= HAL_PSSI_ERROR_DMA;
     hpssi->State = HAL_PSSI_STATE_READY;
 
     /* Process Unlocked */
