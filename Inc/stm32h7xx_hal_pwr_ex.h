@@ -448,7 +448,7 @@ typedef enum
 do {                                                    \
      __HAL_PWR_AVD_EXTI_ENABLE_RISING_EDGE();           \
      __HAL_PWR_AVD_EXTI_ENABLE_FALLING_EDGE();          \
-} while(0);
+} while(0)
 
 /**
   * @brief Disable the AVD Extended Interrupt Rising & Falling Trigger.
@@ -458,7 +458,7 @@ do {                                                    \
 do {                                                     \
      __HAL_PWR_AVD_EXTI_DISABLE_RISING_EDGE();           \
      __HAL_PWR_AVD_EXTI_DISABLE_FALLING_EDGE();          \
-} while(0);
+} while(0)
 
 /**
   * @brief Check whether the specified AVD EXTI interrupt flag is set or not.

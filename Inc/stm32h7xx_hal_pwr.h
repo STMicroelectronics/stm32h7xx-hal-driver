@@ -619,7 +619,7 @@ do {                                        \
 do {                                                    \
       __HAL_PWR_PVD_EXTI_ENABLE_RISING_EDGE();          \
       __HAL_PWR_PVD_EXTI_ENABLE_FALLING_EDGE();         \
-} while(0);
+} while(0)
 
 /**
   * @brief Disable the PVD Rising & Falling Interrupt Trigger.
@@ -629,7 +629,7 @@ do {                                                    \
 do {                                                     \
       __HAL_PWR_PVD_EXTI_DISABLE_RISING_EDGE();          \
       __HAL_PWR_PVD_EXTI_DISABLE_FALLING_EDGE();         \
-} while(0);
+} while(0)
 
 /**
   * @brief Check whether the specified PVD EXTI interrupt flag is set or not.

@@ -1844,7 +1844,7 @@ typedef  void (*pFDCAN_TT_GlobalTimeCallbackTypeDef)(FDCAN_HandleTypeDef *hfdcan
   do {                                                                   \
     ((__HANDLE__)->Instance->IR) = ((__INTERRUPT__) & FDCAN_IR_MASK); \
     FDCAN_CCU->IR = (((__INTERRUPT__) & CCU_IR_MASK) >> 30);          \
-  } while(0);
+  } while(0)
 
 /**
   * @brief  Check whether the specified FDCAN flag is set or not.
@@ -1868,7 +1868,7 @@ typedef  void (*pFDCAN_TT_GlobalTimeCallbackTypeDef)(FDCAN_HandleTypeDef *hfdcan
   do {                                                              \
     ((__HANDLE__)->Instance->IR) = ((__FLAG__) & FDCAN_IR_MASK); \
     FDCAN_CCU->IR = (((__FLAG__) & CCU_IR_MASK) >> 30);          \
-  } while(0);
+  } while(0)
 
 /** @brief  Check if the specified FDCAN interrupt source is enabled or disabled.
   * @param  __HANDLE__ FDCAN handle.
