@@ -2069,11 +2069,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint16_t 
         /* Note : The I2C interrupts must be enabled after unlocking current process
                   to avoid the risk of I2C interrupt handle execution before current
                   process unlock */
-        /* Enable ERR and NACK interrupts */
-        I2C_Enable_IRQ(hi2c, I2C_XFER_ERROR_IT);
-
-        /* Enable DMA Request */
-        hi2c->Instance->CR1 |= I2C_CR1_TXDMAEN;
+        /* Enable ERR, NACK and the DMA request together to preserve CR1 updates from the NACK handler. */
+        SET_BIT(hi2c->Instance->CR1, I2C_IT_ERRI | I2C_IT_NACKI | I2C_CR1_TXDMAEN);
       }
       else
       {
@@ -2216,11 +2213,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16_t D
         /* Note : The I2C interrupts must be enabled after unlocking current process
                   to avoid the risk of I2C interrupt handle execution before current
                   process unlock */
-        /* Enable ERR and NACK interrupts */
-        I2C_Enable_IRQ(hi2c, I2C_XFER_ERROR_IT);
-
-        /* Enable DMA Request */
-        hi2c->Instance->CR1 |= I2C_CR1_RXDMAEN;
+        /* Enable ERR, NACK and the DMA request together to preserve CR1 updates from the NACK handler. */
+        SET_BIT(hi2c->Instance->CR1, I2C_IT_ERRI | I2C_IT_NACKI | I2C_CR1_RXDMAEN);
       }
       else
       {
@@ -3641,11 +3635,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint1
         /* Note : The I2C interrupts must be enabled after unlocking current process
                   to avoid the risk of I2C interrupt handle execution before current
                   process unlock */
-        /* Enable ERR and NACK interrupts */
-        I2C_Enable_IRQ(hi2c, I2C_XFER_ERROR_IT);
-
-        /* Enable DMA Request */
-        hi2c->Instance->CR1 |= I2C_CR1_TXDMAEN;
+        /* Enable ERR, NACK and the DMA request together to preserve CR1 updates from the NACK handler. */
+        SET_BIT(hi2c->Instance->CR1, I2C_IT_ERRI | I2C_IT_NACKI | I2C_CR1_TXDMAEN);
       }
       else
       {
@@ -3902,11 +3893,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16
         /* Note : The I2C interrupts must be enabled after unlocking current process
                   to avoid the risk of I2C interrupt handle execution before current
                   process unlock */
-        /* Enable ERR and NACK interrupts */
-        I2C_Enable_IRQ(hi2c, I2C_XFER_ERROR_IT);
-
-        /* Enable DMA Request */
-        hi2c->Instance->CR1 |= I2C_CR1_RXDMAEN;
+        /* Enable ERR, NACK and the DMA request together to preserve CR1 updates from the NACK handler. */
+        SET_BIT(hi2c->Instance->CR1, I2C_IT_ERRI | I2C_IT_NACKI | I2C_CR1_RXDMAEN);
       }
       else
       {
