@@ -619,7 +619,7 @@ typedef  void (*pRTC_CallbackTypeDef)(RTC_HandleTypeDef *hrtc);  /*!< pointer to
                             SET_BIT((__HANDLE__)->Instance->CR, RTC_CR_ADD1H);              \
                             MODIFY_REG((__HANDLE__)->Instance->CR, RTC_CR_BKP , (__BKP__)); \
                             __HAL_RTC_WRITEPROTECTION_ENABLE(__HANDLE__);                   \
-                        } while(0u);
+                        } while(0u)
 
 /**
   * @brief  Subtract 1 hour (winter time change).
@@ -636,7 +636,7 @@ typedef  void (*pRTC_CallbackTypeDef)(RTC_HandleTypeDef *hrtc);  /*!< pointer to
                             SET_BIT((__HANDLE__)->Instance->CR, RTC_CR_SUB1H);              \
                             MODIFY_REG((__HANDLE__)->Instance->CR, RTC_CR_BKP , (__BKP__)); \
                             __HAL_RTC_WRITEPROTECTION_ENABLE(__HANDLE__);                   \
-                        } while(0u);
+                        } while(0u)
 
 /**
   * @brief  Enable the RTC ALARMA peripheral.
