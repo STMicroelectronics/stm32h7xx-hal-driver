@@ -283,7 +283,8 @@ void LL_DMA2D_ConfigLayer(DMA2D_TypeDef *DMA2Dx, LL_DMA2D_LayerCfgTypeDef *DMA2D
 {
   /* Check the parameters */
   assert_param(IS_LL_DMA2D_OFFSET(DMA2D_LayerCfg->LineOffset));
-  assert_param(IS_LL_DMA2D_LCMODE(DMA2D_LayerCfg->ColorMode));
+  assert_param(IS_LL_DMA2D_LCMODE(DMA2D_LayerCfg->ColorMode) ||
+               ((LayerIdx == 1U) && (DMA2D_LayerCfg->ColorMode == LL_DMA2D_INPUT_MODE_YCBCR)));
   assert_param(IS_LL_DMA2D_CLUTCMODE(DMA2D_LayerCfg->CLUTColorMode));
   assert_param(IS_LL_DMA2D_CLUTSIZE(DMA2D_LayerCfg->CLUTSize));
   assert_param(IS_LL_DMA2D_ALPHAMODE(DMA2D_LayerCfg->AlphaMode));
