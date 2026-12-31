@@ -2081,10 +2081,15 @@ void HAL_ETH_SetMDIOClockRange(ETH_HandleTypeDef *heth)
     /* CSR Clock Range between 100-150 MHz */
     tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV62;
   }
-  else /* (hclk >= 150000000)&&(hclk <= 200000000) */
+  else if(hclk < 250000000U)
   {
-    /* CSR Clock Range between 150-200 MHz */
+    /* CSR Clock Range between 150-250 MHz */
     tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV102;
+  }
+  else
+  {
+    /* CSR Clock >= 250 MHz */
+    tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV124;
   }
 
   /* Configure the CSR Clock Range */
@@ -2632,10 +2637,15 @@ static void ETH_MAC_MDIO_ClkConfig(ETH_HandleTypeDef *heth)
     /* CSR Clock Range between 100-150 MHz */
     tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV62;
   }
-  else /* (hclk >= 150000000)&&(hclk <= 200000000) */
+  else if(hclk < 250000000U)
   {
-    /* CSR Clock Range between 150-200 MHz */
+    /* CSR Clock Range between 150-250 MHz */
     tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV102;
+  }
+  else
+  {
+    /* CSR Clock >= 250 MHz */
+    tmpreg |= (uint32_t)ETH_MACMDIOAR_CR_DIV124;
   }
 
   /* Configure the CSR Clock Range */
