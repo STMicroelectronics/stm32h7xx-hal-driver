@@ -3784,7 +3784,7 @@ uint32_t SD_SwitchSpeed(SD_HandleTypeDef *hsd, uint32_t SwitchSpeedMode)
     {
       __HAL_SD_CLEAR_FLAG(hsd, SDMMC_FLAG_DTIMEOUT);
 
-      return errorstate;
+      return HAL_SD_ERROR_DATA_TIMEOUT;
     }
     else if (__HAL_SD_GET_FLAG(hsd, SDMMC_FLAG_DCRCFAIL))
     {
@@ -3900,7 +3900,7 @@ static uint32_t SD_UltraHighSpeed(SD_HandleTypeDef *hsd, uint32_t UltraHighSpeed
     {
       __HAL_SD_CLEAR_FLAG(hsd, SDMMC_FLAG_DTIMEOUT);
 
-      return errorstate;
+      return HAL_SD_ERROR_DATA_TIMEOUT;
     }
     else if (__HAL_SD_GET_FLAG(hsd, SDMMC_FLAG_DCRCFAIL))
     {
@@ -4030,7 +4030,7 @@ static uint32_t SD_DDR_Mode(SD_HandleTypeDef *hsd)
     {
       __HAL_SD_CLEAR_FLAG(hsd, SDMMC_FLAG_DTIMEOUT);
 
-      return errorstate;
+      return HAL_SD_ERROR_DATA_TIMEOUT;
     }
     else if (__HAL_SD_GET_FLAG(hsd, SDMMC_FLAG_DCRCFAIL))
     {
