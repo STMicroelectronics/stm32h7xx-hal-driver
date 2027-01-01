@@ -3131,7 +3131,7 @@ HAL_StatusTypeDef UART_SetConfig(UART_HandleTypeDef *huart)
 
       /* Ensure that Frequency clock is in the range [3 * baudrate, 4096 * baudrate] */
       if ((lpuart_ker_ck_pres < (3U * huart->Init.BaudRate)) ||
-          (lpuart_ker_ck_pres > (4096U * huart->Init.BaudRate)))
+          (lpuart_ker_ck_pres > (4096ULL * huart->Init.BaudRate)))
       {
         ret = HAL_ERROR;
       }
