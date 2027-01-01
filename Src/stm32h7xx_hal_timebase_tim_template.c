@@ -75,14 +75,15 @@ HAL_StatusTypeDef HAL_InitTick (uint32_t TickPriority)
   /* Get APB1 prescaler */
   uwAPB1Prescaler = clkconfig.APB1CLKDivider;
 
-  /* Compute TIM6 clock */
-  if (uwAPB1Prescaler == RCC_HCLK_DIV1)
+  /* Compute TIM6 clock. APB1 prescaler encodings 0xx divide by one. */
+  uwTimclock = HAL_RCC_GetPCLK1Freq();
+  if ((uwAPB1Prescaler >= RCC_APB1_DIV4) && (READ_BIT(RCC->CFGR, RCC_CFGR_TIMPRE) != 0U))
   {
-    uwTimclock = HAL_RCC_GetPCLK1Freq();
+    uwTimclock *= 4UL;
   }
-  else
+  else if (uwAPB1Prescaler >= RCC_APB1_DIV2)
   {
-    uwTimclock = 2UL * HAL_RCC_GetPCLK1Freq();
+    uwTimclock *= 2UL;
   }
 
   /* Compute the prescaler value to have TIM6 counter clock equal to 1MHz */
