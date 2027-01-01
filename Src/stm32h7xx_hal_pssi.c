@@ -899,6 +899,7 @@ HAL_StatusTypeDef HAL_PSSI_Receive(PSSI_HandleTypeDef *hpssi, uint8_t *pData, ui
     {
       HAL_PSSI_CLEAR_FLAG(hpssi, PSSI_FLAG_OVR_RIS);
       hpssi->ErrorCode = HAL_PSSI_ERROR_OVER_RUN;
+      hpssi->State = HAL_PSSI_STATE_READY;
       __HAL_UNLOCK(hpssi);
       return HAL_ERROR;
     }
