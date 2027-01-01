@@ -2158,7 +2158,8 @@ HAL_StatusTypeDef HAL_SPI_Transmit_DMA(SPI_HandleTypeDef *hspi, const uint8_t *p
       ((hspi->Init.DataSize > SPI_DATASIZE_8BIT) && ((hspi->hdmatx->Init.MemDataAlignment != DMA_MDATAALIGN_HALFWORD) && \
                                                      (hspi->hdmatx->Init.MemDataAlignment != DMA_MDATAALIGN_WORD))))
   {
-    /* Restriction the DMA data received is not allowed in this mode */
+    /* No DMA transfer was started */
+    hspi->State = HAL_SPI_STATE_READY;
     __HAL_UNLOCK(hspi);
     return HAL_ERROR;
   }
@@ -2305,7 +2306,8 @@ HAL_StatusTypeDef HAL_SPI_Receive_DMA(SPI_HandleTypeDef *hspi, uint8_t *pData, u
       ((hspi->Init.DataSize > SPI_DATASIZE_8BIT) && ((hspi->hdmarx->Init.MemDataAlignment != DMA_MDATAALIGN_HALFWORD) && \
                                                      (hspi->hdmarx->Init.MemDataAlignment != DMA_MDATAALIGN_WORD))))
   {
-    /* Restriction the DMA data received is not allowed in this mode */
+    /* No DMA transfer was started */
+    hspi->State = HAL_SPI_STATE_READY;
     __HAL_UNLOCK(hspi);
     return HAL_ERROR;
   }
@@ -2453,7 +2455,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive_DMA(SPI_HandleTypeDef *hspi, const uin
         ((hspi->hdmatx->Init.MemDataAlignment != DMA_MDATAALIGN_HALFWORD) && \
          (hspi->hdmatx->Init.MemDataAlignment != DMA_MDATAALIGN_WORD)))))
   {
-    /* Restriction the DMA data received is not allowed in this mode */
+    /* No DMA transfer was started */
+    hspi->State = HAL_SPI_STATE_READY;
     /* Unlock the process */
     __HAL_UNLOCK(hspi);
     return HAL_ERROR;
